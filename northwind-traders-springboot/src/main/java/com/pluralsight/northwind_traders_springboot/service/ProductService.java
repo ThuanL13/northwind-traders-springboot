@@ -43,6 +43,11 @@ public class ProductService {
         // Search the database for products matching the category ID
         return productRepository.findByCategoryId(categoryId);
     }
+    // GET - Retrieves products with an exact price
+    public List<Product> getProductsByPrice(BigDecimal price) {
+        // Search the database for products matching the price
+        return productRepository.findByUnitPrice(price);
+    }
     // POST - Creates a new product
     public Product createProduct(Product product) {
 

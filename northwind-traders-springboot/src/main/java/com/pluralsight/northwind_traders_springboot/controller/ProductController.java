@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 // Tells Spring this class handles REST API requests
@@ -52,6 +53,16 @@ public class ProductController {
         // Pass the category ID to the service
         List<Product> products =
                 productService.getProductsByCategoryId(categoryId);
+        // Return matching products with HTTP status 200 OK
+        return ResponseEntity.ok(products);
+    }
+    // GET http://localhost:8080/api/products/price/18.00
+    @GetMapping("/price/{price}")
+    public ResponseEntity<List<Product>> getProductsByPrice(
+            @PathVariable("price") BigDecimal price) {
+        // Pass the price to the service
+        List<Product> products = productService.getProductsByPrice(price);
+
         // Return matching products with HTTP status 200 OK
         return ResponseEntity.ok(products);
     }
