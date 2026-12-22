@@ -78,4 +78,13 @@ public class ProductController {
         // Return the updated product with HTTP status 200 OK
         return ResponseEntity.ok(product);
     }
+    // DELETE - Deletes an existing product by ID
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(
+            @PathVariable("id") Integer id) {
+        // Tell the service to delete the product
+        productService.deleteProduct(id);
+        // Return HTTP status 204 No Content
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -91,6 +91,15 @@ public class ProductService {
                     ex);
         }
     }
+    // DELETE - Deletes an existing product by ID
+    public void deleteProduct(Integer id) {
+        // Find the product using its ID
+        // Automatically throws a 404 if it doesn't exist
+        Product existingProduct = getProductById(id);
+
+        // Delete the product from the database
+        productRepository.delete(existingProduct);
+    }
     // Validates product information before saving
     private void validate(Product product) {
         // Retrieve the product name
