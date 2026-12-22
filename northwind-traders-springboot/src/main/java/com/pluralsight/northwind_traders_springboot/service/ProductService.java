@@ -2,16 +2,17 @@ package com.pluralsight.northwind_traders_springboot.service;
 
 import com.pluralsight.northwind_traders_springboot.model.Product;
 import com.pluralsight.northwind_traders_springboot.repository.ProductRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 // Tells Spring this class handles business logic
 @Service
 public class ProductService {
-
     // Stores our repository dependency
     private final ProductRepository productRepository;
 
@@ -19,13 +20,11 @@ public class ProductService {
     public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
-
-    // Retrieves every product from the database
+    // GET - Retrieves every product from the database
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
-
-    // Retrieves a single product using its ID
+    // GET - Retrieves a single product using its ID
     public Product getProductById(Integer id) {
 
         return productRepository.findById(id)
@@ -33,11 +32,61 @@ public class ProductService {
                         HttpStatus.NOT_FOUND,
                         "Product not found"));
     }
-
-    // Searches for products by name, ignoring capitalization
+    // GET - Searches for products by name, ignoring capitalization
     public List<Product> getProductsByName(String name) {
 
         return productRepository
                 .findByProductNameContainingIgnoreCase(name);
+    }
+    // POST - Creates a new product
+    public Product createProduct(Product product) {
+
+        // Validate the product before saving
+        validate(product);
+
+        // Clear the ID so MySQL automatically generates a new one
+        product.setProductId(null);
+        try {
+            // Save the product and return it with its generated ID
+            return productRepository.save(product);
+        } catch (DataIntegrityViolationException ex) {
+            // Handle database conflicts
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unable to save product. Check the category ID.",
+                    ex);
+        }
+    }
+    // Validates product information before saving
+    private void validate(Product product) {
+        // Retrieve the product name
+        String name = product.getProductName();
+
+        // Check that the name exists and is within 40 characters
+        if (name == null || name.isBlank() || name.length() > 40) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid product name");
+        }
+        // Retrieve the product price
+        BigDecimal price = product.getUnitPrice();
+
+        // Check that the price fits the database requirements
+        if (price == null || price.signum() < 0
+                || price.compareTo(new BigDecimal("999999.9999")) > 0
+                || price.scale() > 4) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid product price");
+        }
+        // Retrieve the stock quantity
+        Short stock = product.getUnitsInStock();
+
+        // Stock cannot be missing or negative
+        if (stock == null || stock < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid stock quantity");
+        }
     }
 }
