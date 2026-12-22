@@ -48,6 +48,20 @@ public class ProductService {
         // Search the database for products matching the price
         return productRepository.findByUnitPrice(price);
     }
+    // GET - Retrieves products within a price range
+    public List<Product> getProductsByPriceRange(
+            BigDecimal minPrice, BigDecimal maxPrice) {
+        // Prevent the minimum price from exceeding the maximum
+        if (minPrice.compareTo(maxPrice) > 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Minimum price cannot exceed maximum price");
+        }
+        // Retrieve products within the specified price range
+        return productRepository.findByUnitPriceBetween(
+                minPrice, maxPrice);
+    }
     // POST - Creates a new product
     public Product createProduct(Product product) {
 
