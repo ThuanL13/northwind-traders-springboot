@@ -2,6 +2,7 @@ package com.pluralsight.northwind_traders_springboot.service;
 
 import com.pluralsight.northwind_traders_springboot.model.Product;
 import com.pluralsight.northwind_traders_springboot.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,17 +14,31 @@ import java.util.List;
 // Tells Spring this class handles business logic
 @Service
 public class ProductService {
+// Stores our repository dependency
+private final ProductRepository productRepository;
+    // Stores our discount service dependency
+    private final DiscountService discountService;
+
+    // Constructor dependency injection
+    public ProductService(ProductRepository productRepository,
+                          @Qualifier("holidayDiscountService")
+                          DiscountService discountService) {
+        // Spring supplies the product repository
+        this.productRepository = productRepository;
+
+        // Spring specifically supplies the holiday discount
+        this.discountService = discountService;
+
+        // Displays the active discount in the console
+        System.out.println("ProductService is using the "
+                + discountService.getName()
+                + " discount ("
+                + discountService.getPercentage()
+                + "%)");
+    }
     // Shared error message for stock searches
     private static final String STOCK_SEARCH_ERROR =
             "Stock quantity cannot be negative";
-
-    // Stores our repository dependency
-    private final ProductRepository productRepository;
-
-    // Constructor dependency injection
-    public ProductService(ProductRepository productRepository) {
-        this.productRepository = productRepository;
-    }
 
     // GET - Retrieves every product from the database
     public List<Product> getAllProducts() {
