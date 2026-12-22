@@ -2,6 +2,7 @@ package com.pluralsight.northwind_traders_springboot.controller;
 
 import com.pluralsight.northwind_traders_springboot.model.Product;
 import com.pluralsight.northwind_traders_springboot.service.ProductService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,5 +53,17 @@ public class ProductController {
         Product product = productService.getProductById(id);
 
         return ResponseEntity.ok(product);
+    }
+    // POST - Creates a new product
+    @PostMapping
+    public ResponseEntity<Product> createProduct(
+            @RequestBody Product product) {
+
+        // Send the new product to the service
+        Product savedProduct = productService.createProduct(product);
+
+        // Return the saved product with HTTP status 201 Created
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(savedProduct);
     }
 }
