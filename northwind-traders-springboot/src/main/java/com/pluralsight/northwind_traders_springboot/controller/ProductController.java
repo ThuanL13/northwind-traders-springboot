@@ -66,4 +66,16 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedProduct);
     }
+    // PUT - Updates an existing product by ID
+    @PutMapping("/{id}")
+    public ResponseEntity<Product> updateProduct(
+            @PathVariable("id") Integer id,
+            @RequestBody Product updatedProduct) {
+
+        // Send the ID and updated information to the service
+        Product product = productService.updateProduct(id, updatedProduct);
+
+        // Return the updated product with HTTP status 200 OK
+        return ResponseEntity.ok(product);
+    }
 }

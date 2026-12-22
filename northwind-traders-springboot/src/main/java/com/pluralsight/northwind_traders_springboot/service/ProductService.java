@@ -57,6 +57,40 @@ public class ProductService {
                     ex);
         }
     }
+    // PUT - Updates an existing product
+    public Product updateProduct(Integer id, Product updatedProduct) {
+        // Find the existing product using its ID
+        // Automatically throws a 404 if the product doesn't exist
+        Product existingProduct = getProductById(id);
+
+        // Validate the updated product information
+        validate(updatedProduct);
+
+        // Update the existing product's name
+        existingProduct.setProductName(updatedProduct.getProductName());
+
+        // Update the existing product's category
+        existingProduct.setCategoryId(updatedProduct.getCategoryId());
+
+        // Update the existing product's price
+        existingProduct.setUnitPrice(updatedProduct.getUnitPrice());
+
+        // Update the existing product's stock quantity
+        existingProduct.setUnitsInStock(updatedProduct.getUnitsInStock());
+
+        try {
+            // Save the updated product to the database
+            return productRepository.save(existingProduct);
+        }
+        catch (DataIntegrityViolationException ex) {
+
+            // Handle database conflicts
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unable to update product. Check the category ID.",
+                    ex);
+        }
+    }
     // Validates product information before saving
     private void validate(Product product) {
         // Retrieve the product name
