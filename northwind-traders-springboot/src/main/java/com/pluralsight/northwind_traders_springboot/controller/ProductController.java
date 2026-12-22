@@ -100,6 +100,19 @@ public class ProductController {
         // Return matching products
         return ResponseEntity.ok(products);
     }
+    // GET http://localhost:8080/api/products/category/6/price/50/100
+    @GetMapping("/category/{categoryId}/price/{minPrice}/{maxPrice}")
+    public ResponseEntity<List<Product>> getProductsByCategoryAndPriceRange(
+            @PathVariable("categoryId") Integer categoryId,
+            @PathVariable("minPrice") BigDecimal minPrice,
+            @PathVariable("maxPrice") BigDecimal maxPrice) {
+        // Pass all three search parameters to the service
+        List<Product> products =
+                productService.getProductsByCategoryAndPriceRange(
+                        categoryId, minPrice, maxPrice);
+        // Return matching products with HTTP status 200 OK
+        return ResponseEntity.ok(products);
+    }
     // GET a product by ID
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductById(

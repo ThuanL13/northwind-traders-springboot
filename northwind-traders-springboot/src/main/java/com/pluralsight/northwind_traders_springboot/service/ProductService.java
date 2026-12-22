@@ -74,6 +74,22 @@ public class ProductService {
         return productRepository
                 .findByUnitPriceLessThanEqual(maxPrice);
     }
+    // GET - Retrieves products by category and price range
+    public List<Product> getProductsByCategoryAndPriceRange(
+            Integer categoryId,
+            BigDecimal minPrice,
+            BigDecimal maxPrice) {
+        // Prevent the minimum price from exceeding the maximum
+        if (minPrice.compareTo(maxPrice) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Minimum price cannot exceed maximum price");
+        }
+        // Search for products matching all three parameters
+        return productRepository
+                .findByCategoryIdAndUnitPriceBetween(
+                        categoryId, minPrice, maxPrice);
+    }
     // POST - Creates a new product
     public Product createProduct(Product product) {
 
