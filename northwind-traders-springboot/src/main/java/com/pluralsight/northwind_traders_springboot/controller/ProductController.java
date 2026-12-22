@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 // Tells Spring this class handles REST API requests
 @RestController
@@ -176,5 +177,16 @@ public class ProductController {
         productService.deleteProduct(id);
         // Return HTTP status 204 No Content
         return ResponseEntity.noContent().build();
+    }
+    // GET http://localhost:8080/api/products/discount
+    @GetMapping("/discount")
+    public ResponseEntity<Map<String, Object>> getActiveDiscount() {
+
+        // Retrieve the active discount from the service
+        Map<String, Object> discount =
+                productService.getActiveDiscount();
+
+        // Return the discount with HTTP status 200 OK
+        return ResponseEntity.ok(discount);
     }
 }

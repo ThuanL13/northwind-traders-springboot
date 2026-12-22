@@ -2,7 +2,7 @@ package com.pluralsight.northwind_traders_springboot.service;
 
 import com.pluralsight.northwind_traders_springboot.model.Product;
 import com.pluralsight.northwind_traders_springboot.repository.ProductRepository;
-import org.springframework.beans.factory.annotation.Qualifier;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 // Tells Spring this class handles business logic
 @Service
@@ -21,15 +22,12 @@ private final ProductRepository productRepository;
 
     // Constructor dependency injection
     public ProductService(ProductRepository productRepository,
-                          @Qualifier("holidayDiscountService")
                           DiscountService discountService) {
-        // Spring supplies the product repository
-        this.productRepository = productRepository;
 
-        // Spring specifically supplies the holiday discount
+        this.productRepository = productRepository;
         this.discountService = discountService;
 
-        // Displays the active discount in the console
+        // Display the active discount
         System.out.println("ProductService is using the "
                 + discountService.getName()
                 + " discount ("
@@ -218,5 +216,13 @@ private final ProductRepository productRepository;
                     HttpStatus.BAD_REQUEST,
                     errorMessage);
         }
+    }
+    // GET - Retrieves the currently active discount
+    public Map<String, Object> getActiveDiscount() {
+
+        return Map.of(
+                "name", discountService.getName(),
+                "percentage", discountService.getPercentage()
+        );
     }
 }
