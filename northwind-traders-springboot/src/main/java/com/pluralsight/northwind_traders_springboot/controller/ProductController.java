@@ -113,6 +113,28 @@ public class ProductController {
         // Return matching products with HTTP status 200 OK
         return ResponseEntity.ok(products);
     }
+    // GET http://localhost:8080/api/products/stock/20
+    @GetMapping("/stock/{unitsInStock}")
+    public ResponseEntity<List<Product>> getProductsByStock(
+            @PathVariable("unitsInStock") Short unitsInStock) {
+
+        // Pass the stock quantity to the service
+        List<Product> products =
+                productService.getProductsByStock(unitsInStock);
+
+        // Return matching products
+        return ResponseEntity.ok(products);
+    }
+    // GET http://localhost:8080/api/products/stock/above/20
+    @GetMapping("/stock/above/{unitsInStock}")
+    public ResponseEntity<List<Product>> getProductsByStockGreaterThan(
+            @PathVariable("unitsInStock") Short unitsInStock) {
+        // Pass the minimum stock threshold to the service
+        List<Product> products =
+                productService.getProductsByStockGreaterThan(unitsInStock);
+        // Return matching products
+        return ResponseEntity.ok(products);
+    }
     // GET a product by ID
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductById(
