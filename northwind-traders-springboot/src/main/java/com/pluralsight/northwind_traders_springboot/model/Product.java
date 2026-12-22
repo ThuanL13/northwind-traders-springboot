@@ -84,7 +84,6 @@ public class Product {
     // Display the unit price with two decimal places in JSON
     @JsonGetter("unitPrice")
     public BigDecimal getFormattedUnitPrice() {
-
         // Prevent a NullPointerException if the price is missing
         if (unitPrice == null) {
             return null;

@@ -13,6 +13,10 @@ import java.util.List;
 // Tells Spring this class handles business logic
 @Service
 public class ProductService {
+    // Shared error message for stock searches
+    private static final String STOCK_SEARCH_ERROR =
+            "Stock quantity cannot be negative";
+
     // Stores our repository dependency
     private final ProductRepository productRepository;
 
@@ -20,10 +24,12 @@ public class ProductService {
     public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
+
     // GET - Retrieves every product from the database
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
+
     // GET - Retrieves a single product using its ID
     public Product getProductById(Integer id) {
 
@@ -32,6 +38,7 @@ public class ProductService {
                         HttpStatus.NOT_FOUND,
                         "Product not found"));
     }
+
     // GET - Searches for products by name, ignoring capitalization
     public List<Product> getProductsByName(String name) {
 
@@ -51,14 +58,9 @@ public class ProductService {
     // GET - Retrieves products within a price range
     public List<Product> getProductsByPriceRange(
             BigDecimal minPrice, BigDecimal maxPrice) {
-        // Prevent the minimum price from exceeding the maximum
-        if (minPrice.compareTo(maxPrice) > 0) {
+        // Reuse our validation method
+        validatePriceRange(minPrice, maxPrice);
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Minimum price cannot exceed maximum price");
-        }
-        // Retrieve products within the specified price range
         return productRepository.findByUnitPriceBetween(
                 minPrice, maxPrice);
     }
@@ -79,16 +81,24 @@ public class ProductService {
             Integer categoryId,
             BigDecimal minPrice,
             BigDecimal maxPrice) {
-        // Prevent the minimum price from exceeding the maximum
-        if (minPrice.compareTo(maxPrice) > 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Minimum price cannot exceed maximum price");
-        }
-        // Search for products matching all three parameters
+        // Reuse our validation method
+        validatePriceRange(minPrice, maxPrice);
+        return productRepository.findByCategoryIdAndUnitPriceBetween(
+                categoryId, minPrice, maxPrice);
+    }
+    // GET - Retrieves products with an exact stock quantity
+    public List<Product> getProductsByStock(Short unitsInStock) {
+        // Validate the stock quantity
+        validateStock(unitsInStock, STOCK_SEARCH_ERROR);
+        return productRepository.findByUnitsInStock(unitsInStock);
+    }
+    // GET - Retrieves products above a specified stock quantity
+    public List<Product> getProductsByStockGreaterThan(Short unitsInStock) {
+        // Validate the stock quantity
+        validateStock(unitsInStock, STOCK_SEARCH_ERROR);
+
         return productRepository
-                .findByCategoryIdAndUnitPriceBetween(
-                        categoryId, minPrice, maxPrice);
+                .findByUnitsInStockGreaterThan(unitsInStock);
     }
     // POST - Creates a new product
     public Product createProduct(Product product) {
@@ -174,14 +184,24 @@ public class ProductService {
                     HttpStatus.BAD_REQUEST,
                     "Invalid product price");
         }
-        // Retrieve the stock quantity
-        Short stock = product.getUnitsInStock();
-
-        // Stock cannot be missing or negative
-        if (stock == null || stock < 0) {
+        // Reuse our stock validation method
+        validateStock(product.getUnitsInStock(), "Invalid stock quantity");
+    }
+    // Validates that the minimum price does not exceed the maximum
+    private void validatePriceRange(BigDecimal minPrice,
+                                    BigDecimal maxPrice) {
+        if (minPrice.compareTo(maxPrice) > 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid stock quantity");
+                    "Minimum price cannot exceed maximum price");
+        }
+    }
+    // Validates that stock exists and is not negative
+    private void validateStock(Short unitsInStock, String errorMessage) {
+        if (unitsInStock == null || unitsInStock < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    errorMessage);
         }
     }
 }
