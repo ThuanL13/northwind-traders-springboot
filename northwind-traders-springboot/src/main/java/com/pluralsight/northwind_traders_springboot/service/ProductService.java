@@ -38,6 +38,11 @@ public class ProductService {
         return productRepository
                 .findByProductNameContainingIgnoreCase(name);
     }
+    // GET - Retrieves products belonging to a specific category
+    public List<Product> getProductsByCategoryId(Integer categoryId) {
+        // Search the database for products matching the category ID
+        return productRepository.findByCategoryId(categoryId);
+    }
     // POST - Creates a new product
     public Product createProduct(Product product) {
 

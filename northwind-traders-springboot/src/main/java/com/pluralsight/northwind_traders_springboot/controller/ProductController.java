@@ -45,6 +45,16 @@ public class ProductController {
         // Return matching products with HTTP status 200 OK
         return ResponseEntity.ok(products);
     }
+    // GET http://localhost:8080/api/products/category/1
+    @GetMapping("/category/{categoryId}")
+    public ResponseEntity<List<Product>> getProductsByCategoryId(
+            @PathVariable("categoryId") Integer categoryId) {
+        // Pass the category ID to the service
+        List<Product> products =
+                productService.getProductsByCategoryId(categoryId);
+        // Return matching products with HTTP status 200 OK
+        return ResponseEntity.ok(products);
+    }
     // GET a product by ID
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductById(
