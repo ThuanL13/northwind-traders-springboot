@@ -62,6 +62,18 @@ public class ProductService {
         return productRepository.findByUnitPriceBetween(
                 minPrice, maxPrice);
     }
+    // GET - Retrieves products at or above a minimum price
+    public List<Product> getProductsByMinPrice(BigDecimal minPrice) {
+        // Search for products greater than or equal to the minimum
+        return productRepository
+                .findByUnitPriceGreaterThanEqual(minPrice);
+    }
+    // GET - Retrieves products at or below a maximum price
+    public List<Product> getProductsByMaxPrice(BigDecimal maxPrice) {
+        // Search for products less than or equal to the maximum
+        return productRepository
+                .findByUnitPriceLessThanEqual(maxPrice);
+    }
     // POST - Creates a new product
     public Product createProduct(Product product) {
 

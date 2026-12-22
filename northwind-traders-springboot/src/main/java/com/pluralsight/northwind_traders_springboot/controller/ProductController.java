@@ -78,6 +78,28 @@ public class ProductController {
         // Return matching products with HTTP status 200 OK
         return ResponseEntity.ok(products);
     }
+    // GET http://localhost:8080/api/products/price/min/20
+    @GetMapping("/price/min/{minPrice}")
+    public ResponseEntity<List<Product>> getProductsByMinPrice(
+            @PathVariable("minPrice") BigDecimal minPrice) {
+        // Pass the minimum price to the service
+        List<Product> products =
+                productService.getProductsByMinPrice(minPrice);
+        // Return matching products
+        return ResponseEntity.ok(products);
+    }
+    // GET http://localhost:8080/api/products/price/max/20
+    @GetMapping("/price/max/{maxPrice}")
+    public ResponseEntity<List<Product>> getProductsByMaxPrice(
+            @PathVariable("maxPrice") BigDecimal maxPrice) {
+
+        // Pass the maximum price to the service
+        List<Product> products =
+                productService.getProductsByMaxPrice(maxPrice);
+
+        // Return matching products
+        return ResponseEntity.ok(products);
+    }
     // GET a product by ID
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductById(
